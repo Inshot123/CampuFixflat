@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f6f7fb" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CampusFix" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/admin.css" />
+  <script>
+    (function(){try{var t=localStorage.getItem('campusfix_theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}})();
+  </script>
+  <title>CampusFix — Staff Portals</title>
+</head>
+<body>
+  <div class="bg-fx"></div>
+  <div class="auth-wrap">
+    <header class="topbar">
+      <a class="brand" href="/index.html">
+        <span class="brand-mark"><i data-icon="qr" data-size="20"></i></span>
+        <span><span class="brand-name">Campus<b>Fix</b></span><span class="brand-sub">Staff Portals</span></span>
+      </a>
+      <div class="topbar-actions">
+        <a class="btn btn-ghost btn-sm" href="/index.html"><i data-icon="arrowLeft" data-size="16"></i><span>Report page</span></a>
+        <button class="icon-btn" data-theme-toggle></button>
+      </div>
+    </header>
+
+    <main class="auth-main">
+      <div style="width:min(760px,100%)">
+        <div class="hero" style="padding-top:8px">
+          <span class="eyebrow"><i data-icon="lock" data-size="14"></i>Authorized staff only</span>
+          <h1 style="font-size:clamp(26px,5vw,36px)">Choose your <span class="grad">portal</span></h1>
+          <p>Each department signs in through its own portal and can only open its own dashboard.</p>
+        </div>
+
+        <div class="portal-grid">
+          <a class="portal super" data-dept="super" href="login.html?portal=super">
+            <span class="p-ic"><i data-icon="shield" data-size="24"></i></span>
+            <div><h3>Super Admin</h3><p>Full access — open the Maintenance, Technical and Utility dashboards.</p></div>
+            <span class="p-go"><i data-icon="arrowRight" data-size="20"></i></span>
+          </a>
+          <a class="portal" data-dept="maintenance" href="login.html?portal=maintenance">
+            <span class="p-ic"><i data-icon="wrench" data-size="24"></i></span>
+            <div><h3>Maintenance</h3><p>Aircon, appliances, electrical &amp; building fixtures</p></div>
+            <span class="p-go"><i data-icon="arrowRight" data-size="20"></i></span>
+          </a>
+          <a class="portal" data-dept="technical" href="login.html?portal=technical">
+            <span class="p-ic"><i data-icon="cpu" data-size="24"></i></span>
+            <div><h3>Technical</h3><p>Computer hardware, peripherals, AV &amp; network</p></div>
+            <span class="p-go"><i data-icon="arrowRight" data-size="20"></i></span>
+          </a>
+          <a class="portal" data-dept="utility" href="login.html?portal=utility">
+            <span class="p-ic"><i data-icon="droplet" data-size="24"></i></span>
+            <div><h3>Utility</h3><p>Furniture, cleaning &amp; general upkeep</p></div>
+            <span class="p-go"><i data-icon="arrowRight" data-size="20"></i></span>
+          </a>
+          <a class="portal" data-dept="super" href="register.html" style="--accent: var(--primary)">
+            <span class="p-ic"><i data-icon="users" data-size="24"></i></span>
+            <div><h3>Register staff</h3><p>Create a Maintenance, Technical or Utility account</p></div>
+            <span class="p-go"><i data-icon="arrowRight" data-size="20"></i></span>
+          </a>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script type="module">
+    import { initTheme, hydrateIcons, registerSW } from "/ui.js";
+    initTheme(); hydrateIcons(); registerSW();
+  </script>
+</body>
+</html>

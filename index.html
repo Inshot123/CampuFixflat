@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>CampusFix — Report a Repair</title>
+  <meta name="description" content="QR-Integrated Campus Maintenance, Inventory and Repair Management System" />
+  <meta name="theme-color" content="#f6f7fb" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CampusFix" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script>
+    (function(){try{var t=localStorage.getItem('campusfix_theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){}})();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+</head>
+<body>
+  <div class="bg-fx"></div>
+  <div id="demoBanner" class="demo-banner hidden"></div>
+
+  <header class="topbar">
+    <a class="brand" href="/index.html">
+      <span class="brand-mark"><i data-icon="qr" data-size="20"></i></span>
+      <span><span class="brand-name">Campus<b>Fix</b></span><span class="brand-sub">Maintenance · Inventory · Repair</span></span>
+    </a>
+    <div class="topbar-actions">
+      <button class="btn btn-ghost btn-sm" id="installBtn" hidden><i data-icon="upload" data-size="16"></i><span>Install app</span></button>
+      <button class="icon-btn" data-theme-toggle></button>
+      <a class="icon-btn" href="/admin.html" title="Staff login" aria-label="Staff login"><i data-icon="lock" data-size="18"></i></a>
+    </div>
+  </header>
+
+  <main class="user-wrap" data-dept="maintenance" id="app">
+    <section class="hero">
+      <span class="eyebrow"><span class="dot"></span>Requests go straight to the right department</span>
+      <h1>See something broken?<br /><span class="grad">Scan it. Snap it. Send it.</span></h1>
+      <p>Scan the QR sticker on the item or upload a photo of the damage, fill in a few details, and we'll route it to Maintenance, Technical or Utility automatically.</p>
+    </section>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="report" role="tab"><i data-icon="send" data-size="16"></i>Report an issue</button>
+      <button class="tab" data-tab="track" role="tab"><i data-icon="search" data-size="16"></i>Track request</button>
+    </div>
+
+    <!-- ===================== REPORT ===================== -->
+    <section id="tab-report">
+      <form id="reportForm" class="card card-pad step" novalidate>
+        <div class="step-title"><span class="step-num">1</span>Identify the item</div>
+
+        <div class="capture-grid" id="captureGrid">
+          <button type="button" class="capture-btn" id="scanBtn">
+            <span class="cap-ic"><i data-icon="scan" data-size="22"></i></span>
+            <strong>Scan QR code</strong>
+            <small>Point your camera at the item's QR sticker</small>
+          </button>
+          <label class="capture-btn alt" for="photoInput">
+            <span class="cap-ic"><i data-icon="camera" data-size="22"></i></span>
+            <strong>Upload a photo</strong>
+            <small>Take or choose a picture of the damage</small>
+          </label>
+          <input type="file" id="photoInput" accept="image/*" class="sr-only" />
+        </div>
+
+        <div id="scannedItem" class="hidden"></div>
+        <div id="photoPreview" class="hidden"></div>
+        <div id="qrFileReader" class="hidden"></div>
+
+        <div class="divider"></div>
+        <div class="step-title"><span class="step-num">2</span>Your details</div>
+
+        <div class="field">
+          <label class="label">I am a</label>
+          <div class="segmented" id="roleSeg">
+            <label><input type="radio" name="role" value="Student" checked /><span><i data-icon="user" data-size="16"></i>Student</span></label>
+            <label><input type="radio" name="role" value="Instructor" /><span><i data-icon="users" data-size="16"></i>Instructor</span></label>
+            <label><input type="radio" name="role" value="Staff" /><span><i data-icon="shield" data-size="16"></i>Staff</span></label>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="name">Full name</label>
+            <div class="input-icon"><i data-icon="user" data-size="18"></i><input class="input" id="name" name="name" autocomplete="name" placeholder="e.g. Juan Dela Cruz" required /></div>
+          </div>
+          <div class="field">
+            <label for="room">Room / location</label>
+            <div class="input-icon"><i data-icon="pin" data-size="18"></i><input class="input" id="room" name="room" list="roomList" placeholder="e.g. Room 204, ComLab 1" required /></div>
+            <datalist id="roomList">
+              <option value="ComLab 1"></option><option value="ComLab 2"></option><option value="AVR"></option>
+              <option value="Library"></option><option value="Faculty Room"></option><option value="Canteen"></option>
+              <option value="Gymnasium"></option><option value="1F Restroom"></option><option value="2F Restroom"></option>
+            </datalist>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="step-title"><span class="step-num">3</span>What's the problem?</div>
+
+        <div class="field">
+          <label class="label">Category</label>
+          <div class="cat-grid" id="catGrid"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="itemName">Item name <span class="muted">(optional)</span></label>
+            <input class="input" id="itemName" placeholder="e.g. Ceiling fan, PC #14" />
+          </div>
+          <div class="field">
+            <label for="priority">How urgent?</label>
+            <select class="select" id="priority">
+              <option value="low">Low — can wait</option>
+              <option value="normal" selected>Normal</option>
+              <option value="high">High — affects class</option>
+              <option value="urgent">Urgent — safety risk</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="desc">Feedback / description</label>
+          <textarea class="textarea" id="desc" placeholder="Describe what's damaged or not working…" maxlength="2000" required></textarea>
+        </div>
+
+        <div class="route-banner" id="routeBanner">
+          <span class="rb-ic" id="routeIc"></span>
+          <div><small>This request will be sent to</small><strong id="routeName">Maintenance Department</strong></div>
+        </div>
+
+        <button class="btn btn-primary btn-lg btn-block" type="submit" id="submitBtn"><i data-icon="send" data-size="18"></i>Submit request</button>
+      </form>
+
+      <div id="successCard" class="card success-card hidden"></div>
+    </section>
+
+    <!-- ===================== TRACK ===================== -->
+    <section id="tab-track" class="hidden">
+      <form id="trackForm" class="card card-pad step">
+        <div class="step-title"><span class="step-num"><i data-icon="search" data-size="14"></i></span>Track your request</div>
+        <div class="field">
+          <label for="ticketInput">Ticket number</label>
+          <div style="display:flex; gap:10px;">
+            <input class="input mono" id="ticketInput" placeholder="REQ-2612-0001" autocapitalize="characters" required />
+            <button class="btn btn-primary" id="trackBtn" type="submit">Track</button>
+          </div>
+        </div>
+        <div id="trackResult"></div>
+      </form>
+    </section>
+
+    <p class="footer-note">QR-Integrated Campus Maintenance, Inventory &amp; Repair Management System</p>
+  </main>
+
+  <script type="module" src="/user.js"></script>
+</body>
+</html>
