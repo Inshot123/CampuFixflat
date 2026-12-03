@@ -64,7 +64,9 @@ async function openScanner() {
       <div class="scanner-box"><div id="reader"></div><div class="scanner-frame"></div><div class="scanner-corners"><i></i><i></i><i></i><i></i></div></div>
       <p class="muted" style="text-align:center;margin-top:14px;font-size:13px">Hold steady — the QR sticker should fill the frame.</p>
       <div style="display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap">
-        <label class="btn btn-soft btn-sm" for="qrImgInput">${icon("image", 16)} Scan from image</label>
+        <label class="btn btn-primary btn-sm" for="qrCamInput">${icon("camera", 16)} Take photo of QR</label>
+        <input type="file" id="qrCamInput" accept="image/*" capture="environment" class="sr-only" />
+        <label class="btn btn-soft btn-sm" for="qrImgInput">${icon("image", 16)} Scan from gallery</label>
         <input type="file" id="qrImgInput" accept="image/*" class="sr-only" />
       </div>
       <div class="field" style="margin-top:16px"><label for="manualCode">Or type the code on the sticker</label>
@@ -83,31 +85,63 @@ async function openScanner() {
     const v = m.el.querySelector("#manualCode").value.trim();
     if (v) handle(v);
   });
-  m.el.querySelector("#qrImgInput").addEventListener("change", async (e) => {
+  const scanImage = async (e) => {
     const f = e.target.files[0];
+    e.target.value = "";
     if (!f) return;
     try {
       await stopScanner();
-      const s = new Html5Qrcode("reader");
+      const s = new Html5Qrcode("qrFileReader");
       const text = await s.scanFile(f, false);
       handle(text);
     } catch {
-      toast("No QR code found in that image.", "error");
+      toast("No QR code found in that photo. Get closer so the QR fills the picture.", "error");
     }
-  });
+  };
+  m.el.querySelector("#qrImgInput").addEventListener("change", scanImage);
+  m.el.querySelector("#qrCamInput").addEventListener("change", scanImage);
 
+  const showCamError = (title, help) => {
+    const box = m.el.querySelector(".scanner-box");
+    box.querySelectorAll(".scanner-frame,.scanner-corners").forEach((el) => el.remove());
+    box.style.aspectRatio = "auto";
+    m.el.querySelector("#reader").innerHTML = `<div style="color:#fff;display:grid;gap:10px;justify-items:center;padding:28px 22px;text-align:center;font-size:14px;line-height:1.45">${icon("camera", 30)}<b style="font-size:15px">${title}</b><span style="opacity:.8">${help}</span></div>`;
+  };
+
+  if (inAppBrowser) {
+    return showCamError("Live camera is blocked in this app's browser",
+      "Open this page in <b>Chrome</b> or <b>Safari</b> (tap ⋮ or ··· → Open in browser). Or tap <b>Take photo of QR</b> below — it works here.");
+  }
+  if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+    return showCamError("Live camera not supported here", "Open the site in Chrome or Safari using its https:// link, or tap <b>Take photo of QR</b> below.");
+  }
+
+  const config = { fps: 12, qrbox: (w, h) => { const s = Math.max(120, Math.floor(Math.min(w, h) * 0.7)); return { width: s, height: s }; } };
   try {
     scanner = new Html5Qrcode("reader", { verbose: false });
-    await scanner.start(
-      { facingMode: "environment" },
-      { fps: 12, qrbox: (w, h) => ({ width: Math.floor(Math.min(w, h) * 0.7), height: Math.floor(Math.min(w, h) * 0.7) }), aspectRatio: 1 },
-      (text) => handle(text),
-      () => {}
-    );
+    try {
+      await scanner.start({ facingMode: "environment" }, config, (text) => handle(text), () => {});
+    } catch (first) {
+      // some phones reject facingMode: fall back to the last listed camera (usually the back one)
+      if (first?.name === "NotAllowedError") throw first;
+      const cams = await Html5Qrcode.getCameras();
+      if (!cams?.length) throw first;
+      await scanner.start(cams[cams.length - 1].id, config, (text) => handle(text), () => {});
+    }
   } catch (err) {
-    m.el.querySelector("#reader").innerHTML = `<div style="color:#fff;display:grid;place-items:center;height:100%;padding:24px;text-align:center;font-size:14px">${icon("camera", 32)}<br/>Camera not available.<br/><span style="opacity:.7">Allow camera access, or use “Scan from image” / type the code below.</span></div>`;
+    const name = err?.name || String(err);
+    if (/NotAllowed|Permission/i.test(name + err))
+      showCamError("Camera permission is blocked", "Tap the <b>lock / ⓘ icon</b> beside the address → <b>Permissions</b> → <b>Camera</b> → <b>Allow</b>, then reload. Also check Android Settings → Apps → Chrome → Permissions → Camera.");
+    else if (/NotFound|Overconstrained/i.test(name))
+      showCamError("No camera found", "Tap <b>Take photo of QR</b> below or type the code on the sticker.");
+    else if (/NotReadable|TrackStart/i.test(name))
+      showCamError("Camera is busy", "Close other apps using the camera, then try again — or tap <b>Take photo of QR</b>.");
+    else showCamError("Camera not available", "Tap <b>Take photo of QR</b> below or type the code on the sticker.");
   }
 }
+
+// Messenger, Facebook, Instagram, TikTok, etc. open links in a built-in browser that blocks live camera
+const inAppBrowser = /FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|Line\/|TikTok|musical_ly|Snapchat|Twitter/i.test(navigator.userAgent);
 async function stopScanner() {
   if (scanner) {
     try {
